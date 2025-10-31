@@ -3,8 +3,8 @@ Core Edge Server Simulator with Gym-compatible API.
 """
 
 import numpy as np
-import gym
-from gym import spaces
+import gymnasium as gym
+from gymnasium import spaces
 from collections import deque
 import logging
 from typing import Tuple, Dict, Any, List
@@ -17,7 +17,7 @@ class EdgeThermalEnv(gym.Env):
     Gym environment for joint autoscaling and DVFS control under thermal constraints.
     """
 
-    metadata = {'render.modes': ['human']}
+    metadata = {'render_modes': ['human']}
 
     def __init__(self, config: Dict[str, Any]):
         """Initialize environment."""
@@ -100,8 +100,12 @@ class EdgeThermalEnv(gym.Env):
             shape=(obs_dim,), dtype=np.float32
         )
 
-    def reset(self) -> np.ndarray:
-        """Reset environment to initial state."""
+    def reset(self, seed: int = None, options: Dict = None) -> Tuple[np.ndarray, Dict]:
+        """Reset environment to initial state (Gymnasium API)."""
+        if seed is not None:
+            self.seed_val = seed
+            self.rng = np.random.RandomState(self.seed_val)
+
         self.queue.clear()
         self.n_replicas = self.config.get('n_replicas_init', 4)
         self.dvfs_state = {dev: 1.0 for dev in self.device_configs.keys()}
@@ -110,7 +114,9 @@ class EdgeThermalEnv(gym.Env):
         self.history.clear()
         self.step_count = 0
         self.job_counter = 0
-        return self._get_observation()
+
+        obs = self._get_observation()
+        return obs, {}  # Gymnasium expects (obs, info_dict)
 
     def _get_observation(self) -> np.ndarray:
         """Construct current observation."""
@@ -128,13 +134,14 @@ class EdgeThermalEnv(gym.Env):
         noise = self.rng.normal(0, self.noise_std, obs.shape)
         return obs + noise
 
-    def step(self, action: np.ndarray) -> Tuple[np.ndarray, float, bool, Dict]:
-        """Execute one environment step."""
+    def step(self, action: np.ndarray) -> Tuple[np.ndarray, float, bool, bool, Dict]:
+        """Execute one environment step (Gymnasium API returns 5 values)."""
+        truncated = False  # New Gymnasium parameter
         done = self.step_count >= self.n_steps
 
         # Parse action
         replica_delta = int(np.round(action[0]))
-        new_dvfs = {dev: float(action[i + 1])
+        new_dvfs = {dev: float(action[i+1])
                     for i, dev in enumerate(sorted(self.device_configs.keys()))}
 
         self._apply_autoscale(replica_delta)
@@ -144,7 +151,7 @@ class EdgeThermalEnv(gym.Env):
 
         power_used = self._compute_power()
         power_per_device = {dev: power_used / len(self.device_configs)
-                            for dev in self.device_configs.keys()}
+                           for dev in self.device_configs.keys()}
         self.thermal_model.step(power_per_device)
 
         self._apply_throttling()
@@ -154,7 +161,8 @@ class EdgeThermalEnv(gym.Env):
         self.step_count += 1
         obs = self._get_observation()
 
-        return obs, reward, done, {'step': self.step_count}
+        # Gymnasium: return (obs, reward, terminated, truncated, info)
+        return obs, reward, done, truncated, {'step': self.step_count}
 
     def _apply_autoscale(self, delta: int):
         """Adjust replica count."""
@@ -244,7 +252,7 @@ class EdgeThermalEnv(gym.Env):
             'slo_miss_rate': self.slo_tracker.get_miss_rate(),
             'avg_latency': self.slo_tracker.get_avg_latency(),
             'max_temp': max(self.thermal_model.get_temp(d)
-                            for d in self.thermal_model.devices),
+                           for d in self.thermal_model.devices),
             'n_throttle_events': self.thermal_model.n_throttle_events,
             'total_energy': sum(h['power'] * self.dt / 3600.0 for h in self.history)
         }

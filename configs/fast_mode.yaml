@@ -1,0 +1,44 @@
+environment:
+  seed: 42
+  episode_length: 600
+  dt: 1.0
+  workload_type: "poisson_low"
+  ambient_temp: 25.0
+  power_cap: 500.0
+  thermal_limit: 85.0
+
+  n_replicas_init: 4
+  n_replicas_min: 1
+  n_replicas_max: 16
+  thermal_time_constant: 300.0
+
+  device_configs:
+    CPU: {idle_power: 10, peak_power: 50}
+    GPU: {idle_power: 15, peak_power: 100}
+    NPU: {idle_power: 5, peak_power: 40}
+
+  lambda_low: 0.5
+  lambda_high: 2.0
+  service_light: 10.0
+  service_mid: 30.0
+  service_heavy: 60.0
+  slo: 120.0
+
+reward_weights:
+  w1: 1.0
+  w2: 0.5
+  w3: 1.0
+  w4: 0.2
+
+training:
+  agent_type: "ppo"
+  total_timesteps: 10000
+
+  ppo:
+    lr: 0.0003
+    n_steps: 512
+    batch_size: 64
+    n_epochs: 5
+
+evaluation:
+  num_episodes: 3

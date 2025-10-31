@@ -1,0 +1,97 @@
+environment:
+  seed: 42
+  episode_length: 3600
+  dt: 1.0
+  workload_type: "poisson_low"
+  ambient_temp: 25.0
+  power_cap: 500.0
+  thermal_limit: 85.0
+  noise_std: 0.01
+
+  n_replicas_init: 4
+  n_replicas_min: 1
+  n_replicas_max: 16
+  thermal_time_constant: 300.0
+
+  device_configs:
+    CPU:
+      idle_power: 10
+      peak_power: 50
+    GPU:
+      idle_power: 15
+      peak_power: 100
+    NPU:
+      idle_power: 5
+      peak_power: 40
+
+  dvfs_bins:
+    CPU: [0.5, 0.7, 0.9, 1.0]
+    GPU: [0.4, 0.6, 0.8, 1.0]
+    NPU: [0.6, 0.8, 1.0]
+
+  lambda_low: 0.5
+  lambda_high: 2.0
+  service_light: 10.0
+  service_mid: 30.0
+  service_heavy: 60.0
+  slo: 120.0
+  job_dist:
+    light: 0.3
+    mid: 0.5
+    heavy: 0.2
+  resource_mixes:
+    light:
+      CPU: 1.0
+      GPU: 0.0
+      NPU: 0.0
+    mid:
+      CPU: 0.6
+      GPU: 0.3
+      NPU: 0.1
+    heavy:
+      CPU: 0.2
+      GPU: 0.6
+      NPU: 0.2
+
+reward_weights:
+  w1: 1.0
+  w2: 0.5
+  w3: 1.0
+  w4: 0.2
+
+training:
+  agent_type: "ppo"
+  total_timesteps: 100000
+  num_episodes: 100
+
+  ppo:
+    lr: 0.0003
+    n_steps: 2048
+    batch_size: 64
+    n_epochs: 10
+    clip_range: 0.2
+
+  sac:
+    lr: 0.0003
+    batch_size: 256
+    buffer_size: 1000000
+
+  hrl:
+    high_level_step: 10
+    high_lr: 0.0003
+    low_lr: 0.0003
+    high_n_steps: 1024
+    low_batch_size: 128
+
+  hybrid_pid:
+    queue_high: 10
+    queue_low: 3
+    pid_kp: 0.1
+    pid_ki: 0.01
+    pid_kd: 0.05
+    temp_setpoint: 70.0
+
+evaluation:
+  num_episodes: 10
+  eval_interval: 10000
+  save_interval: 50000

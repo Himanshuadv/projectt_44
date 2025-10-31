@@ -54,13 +54,13 @@ agent.learn(total_timesteps=10000)
 print("✓ Training complete")
 
 print("\n[3/4] Evaluating agent...")
-obs = env.reset()
+obs, info = env.reset()  # ← FIXED: Unpack tuple (obs, info)
 done = False
 step_count = 0
 
 while not done:
     action, _ = agent.predict(obs, deterministic=True)
-    obs, reward, done, _ = env.step(action)
+    obs, reward, done, truncated, info = env.step(action)  # ← FIXED: Unpack 5 values
     step_count += 1
 
 metrics = env.get_metrics()

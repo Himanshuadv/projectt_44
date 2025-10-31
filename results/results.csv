@@ -1,0 +1,2 @@
+workload,ambient_temp,power_cap,reward_mean,reward_std,slo_miss_mean,slo_miss_std,energy_mean,energy_std,throttle_mean,throttle_std,latency_mean,latency_std,max_temp_mean,max_temp_std
+poisson_low,25,500,-9528.09,221.33,1.0,0.0,20.12,0.006,0.0,0.0,575.61,4.47,70.0,2.0

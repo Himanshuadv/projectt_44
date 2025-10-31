@@ -1,0 +1,28 @@
+workloads:
+  - poisson_low
+  - poisson_high
+  - bursty
+  - trace
+
+ambient_temps:
+  - 20
+  - 30
+  - 40
+
+power_caps:
+  - 500
+  - 400
+  - 300
+
+controllers:
+  - threshold_pid
+  - ppo
+  - sac
+  - hrl
+
+seeds:
+  - 42
+  - 123
+  - 456
+  - 789
+  - 999

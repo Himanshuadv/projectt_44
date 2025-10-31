@@ -1,0 +1,30 @@
+Metadata-Version: 2.1
+Name: edge-thermal-rl
+Version: 1.0.0
+Summary: RL-based joint autoscaling and DVFS for edge servers under thermal constraints
+Author: Research Team
+Author-email: research@example.com
+License: MIT
+Classifier: Development Status :: 4 - Beta
+Classifier: Intended Audience :: Science/Research
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Programming Language :: Python :: 3.9
+Classifier: Programming Language :: Python :: 3.10
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Topic :: Scientific/Engineering :: Artificial Intelligence
+Requires-Python: >=3.9
+Requires-Dist: numpy>=1.24
+Requires-Dist: pandas>=2.0
+Requires-Dist: torch>=2.0
+Requires-Dist: gym>=0.26
+Requires-Dist: stable-baselines3>=2.1
+Requires-Dist: matplotlib>=3.7
+Requires-Dist: seaborn>=0.12
+Requires-Dist: pyyaml>=6.0
+Provides-Extra: dev
+Requires-Dist: jupyter; extra == "dev"
+Requires-Dist: pytest; extra == "dev"
+Requires-Dist: black; extra == "dev"
+Requires-Dist: flake8; extra == "dev"
+Provides-Extra: demo
+Requires-Dist: streamlit>=1.28; extra == "demo"
